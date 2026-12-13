@@ -1,7 +1,7 @@
 # Project Sprint B — Final Report
 
 **Project:** Code Coach: hint-first programming tutor  
-**Student:** individual project; student name and ID were not provided in this workspace  
+**Student:** individual project Alberto Perez Castineira student id: E260000004 
 **Week:** 12 — final integration and submission  
 **Report status:** filled from the current repository and local verification. Cloud deployment and a real LLM-provider run are explicitly reported as not performed.
 
