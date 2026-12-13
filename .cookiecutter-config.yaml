@@ -1,0 +1,2 @@
+cookiecutters_dir: .cookiecutter_cache
+replay_dir: .cookiecutter_cache/replay
