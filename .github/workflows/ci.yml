@@ -16,4 +16,5 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+      - run: python reports/validate_report.py
 

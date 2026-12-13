@@ -7,9 +7,9 @@ def test_coach_and_feedback_log_metadata_only(monkeypatch, tmp_path):
     response = api.get_hint(
         api.CoachRequest(
             language="Python",
-            level="Empezando",
-            question="¿Por qué falla?",
-            code="secreto = 'no guardar este código'",
+            level="Beginner",
+            question="Why does this fail?",
+            code="secret = 'do not save this code'",
             error="IndexError: list index out of range",
             stage=1,
         )
@@ -22,5 +22,5 @@ def test_coach_and_feedback_log_metadata_only(monkeypatch, tmp_path):
     assert feedback == {"status": "recorded"}
     usage_log = (tmp_path / "usage.csv").read_text(encoding="utf-8")
     assert request_id in usage_log
-    assert "no guardar este código" not in usage_log
+    assert "do not save this code" not in usage_log
     assert "IndexError" not in usage_log

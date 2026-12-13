@@ -6,23 +6,23 @@ def test_offline_coach_gives_progressive_hint(monkeypatch):
 
     first, backend = coach(
         language="Python",
-        level="Empezando",
-        question="¿Por qué falla el índice?",
+        level="Beginner",
+        question="Why does this index fail?",
         code="items[4]",
         error="IndexError: list index out of range",
         stage=1,
     )
     later, _ = coach(
         language="Python",
-        level="Empezando",
-        question="¿Por qué falla el índice?",
+        level="Beginner",
+        question="Why does this index fail?",
         code="items[4]",
         error="IndexError: list index out of range",
         stage=2,
     )
 
     assert backend == "offline-demo"
-    assert "índice" in first["hint"]
+    assert "index" in first["hint"]
     assert len(later["hint"]) > len(first["hint"])
     assert first["question"]
     assert first["next_step"]

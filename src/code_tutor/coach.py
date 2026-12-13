@@ -25,52 +25,49 @@ def _demo_coaching(language: str, code: str, error: str, stage: int) -> dict[str
     sample = f"{error}\n{code}".lower()
     if "indent" in sample or "unexpected" in sample or "syntaxerror" in sample:
         hint = (
-            "Mira la línea indicada y la anterior: ¿paréntesis, comillas o dos puntos "
-            "quedaron sin pareja?"
+            "Check the indicated line and the one before it: are any parentheses, quotes, "
+            "or colons unmatched?"
         )
     elif "none" in sample and ("attribute" in sample or "typeerror" in sample):
         hint = (
-            "Comprueba qué función produjo ese valor: quizá devuelve None en lugar "
-            "del objeto esperado."
+            "Check which function produced that value; it may return None instead of "
+            "the object you expected."
         )
     elif "keyerror" in sample:
-        hint = (
-            "Inspecciona las claves disponibles antes de acceder; quizá la clave tiene otra forma."
-        )
+        hint = "Inspect the available keys before accessing one; the key may have a different form."
     elif "indexerror" in sample:
-        hint = "Revisa el tamaño de la colección y el último índice válido; suelen empezar en cero."
+        hint = "Check the collection size and the last valid index; indexes usually start at zero."
     elif "nameerror" in sample:
         hint = (
-            "Busca dónde se define ese nombre y comprueba que esté escrito igual "
-            "en todos los sitios."
+            "Find where that name is defined and check that it is spelled the same way everywhere."
         )
     elif "typeerror" in sample:
-        hint = "Compara los tipos de los valores que intervienen en la operación; ¿son compatibles?"
+        hint = "Compare the types of the values in this operation; are they compatible?"
     else:
         hint = (
-            "Sigue el valor que te sorprende desde su origen hasta la línea problemática "
-            "y comprueba qué cambia."
+            "Trace the unexpected value from where it originates to the problematic line, "
+            "and check what changes."
         )
     if stage >= 2:
         hint += (
-            " Añade una impresión o un punto de interrupción justo antes para ver "
-            "los valores reales."
+            " Add a print statement or breakpoint just before that line to inspect "
+            "the actual values."
         )
     if stage >= 3:
-        hint += (
-            f" En {language}, aísla una operación pequeña que reproduzca el mismo comportamiento."
-        )
+        hint += f" In {language}, isolate a small operation that reproduces the same behavior."
     return {
         "hint": hint,
-        "question": "¿Qué valor y tipo esperabas en esa línea, y qué valor recibes realmente?",
-        "next_step": "Prueba una comprobación pequeña y comparte el nuevo resultado o error.",
+        "question": (
+            "What value and type did you expect on that line, and what did you actually get?"
+        ),
+        "next_step": "Try a small check and share the new result or error.",
     }
 
 
 def coach(
     *, language: str, level: str, question: str, code: str, error: str, stage: int
 ) -> tuple[dict[str, str], str]:
-    """Return hint-first coaching and the name of the configured backend."""
+    """Return English hint-first coaching and the name of the configured backend."""
     config = _config()
     api_key = os.getenv("TUTOR_API_KEY", "").strip()
     base_url = os.getenv("TUTOR_API_BASE_URL", str(config.provider.base_url)).rstrip("/")
@@ -109,7 +106,7 @@ def coach(
         with urllib.request.urlopen(req, timeout=int(config.provider.timeout_seconds)) as response:
             payload: dict[str, Any] = json.loads(response.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"El proveedor de IA no respondió: {exc}") from exc
+        raise RuntimeError(f"The AI provider did not respond: {exc}") from exc
 
     content = payload["choices"][0]["message"]["content"]
     try:
@@ -122,9 +119,9 @@ def coach(
     except (json.JSONDecodeError, AttributeError):
         coaching = {
             "hint": str(content),
-            "question": "¿Qué parte de la pista puedes comprobar primero?",
-            "next_step": "Prueba un cambio pequeño y observa el resultado.",
+            "question": "Which part of the hint can you check first?",
+            "next_step": "Try one small change and observe the result.",
         }
     if not coaching["hint"].strip():
-        raise RuntimeError("El proveedor devolvió una pista vacía")
+        raise RuntimeError("The provider returned an empty hint")
     return coaching, model

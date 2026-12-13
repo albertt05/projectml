@@ -1,10 +1,10 @@
-# Code Coach: tutor de programación con pistas
+# Code Coach: hint-first programming tutor
 
-Aplicación de IA para ayudar a depurar código sin entregar la solución completa. La persona comparte un fragmento, el error y lo que intentaba hacer; el tutor devuelve una pista graduada, una pregunta para razonar y un paso pequeño para probar. Es un proyecto MLOps: separa interfaz y API, registra latencia/uso/feedback y permite cambiar el proveedor del modelo por configuración.
+An AI-assisted application that helps learners debug code without immediately giving away the complete solution. A learner shares a snippet, an error, and what they were trying to do; the tutor returns a graduated hint, a reasoning question, and a small next step. The MLOps project separates the web UI from the API, records latency and feedback, and makes the model provider configurable.
 
-## Arranque local en Windows
+## Run locally on Windows
 
-Requiere Python 3.11 o superior. Desde PowerShell, en la carpeta del proyecto:
+Requires Python 3.11 or newer. From PowerShell in the project folder:
 
 ```powershell
 python -m venv .venv
@@ -12,57 +12,70 @@ python -m venv .venv
 pre-commit install
 ```
 
-Arranca la API en una primera terminal:
+Start the API in one terminal:
 
 ```powershell
 .\.venv\Scripts\uvicorn.exe code_tutor.api:app --reload
 ```
 
-Arranca la interfaz en una segunda terminal:
+Start the UI in a second terminal:
 
 ```powershell
 .\.venv\Scripts\streamlit.exe run src/code_tutor/ui.py
 ```
 
-Abre `http://localhost:8501`. Sin clave, el tutor usa un modo demostración local con pistas básicas sobre errores comunes. Para respuestas generativas configura una clave de un proveedor compatible con la API de chat completions:
+Open `http://localhost:8501`. Without an API key, the tutor runs in local demo mode with basic hints for common errors. For generative responses, configure a key for a provider compatible with the Chat Completions API:
 
 ```powershell
-$env:TUTOR_API_KEY = "tu-clave"
+$env:TUTOR_API_KEY = "your-key"
 $env:TUTOR_API_BASE_URL = "https://api.openai.com/v1"
 $env:TUTOR_MODEL = "gpt-4o-mini"
 ```
 
-Después, reinicia la API. `TUTOR_API_BASE_URL` permite usar un proveedor compatible distinto; no hace falta modificar el código.
+Then restart the API. `TUTOR_API_BASE_URL` can point to another compatible provider without code changes.
 
-## Endpoints
+## API endpoints
 
-- `POST /coach`: devuelve pista, pregunta socrática, siguiente paso e ID de solicitud.
-- `POST /feedback`: guarda una valoración positiva o negativa vinculada al ID.
-- `GET /health`: estado del servicio y backend configurado.
-- `GET /metrics`: contadores Prometheus y latencia de inferencia.
-- `GET /docs`: documentación interactiva de la API.
+- `POST /coach`: returns a hint, a Socratic question, a next step, and a request ID.
+- `POST /feedback`: records a positive or negative rating linked to the request ID.
+- `GET /health`: service status and configured backend mode.
+- `GET /metrics`: Prometheus request, feedback, and latency metrics.
+- `GET /docs`: interactive API documentation.
 
-La telemetría guarda solo idioma, nivel, etapa de pista, backend, fecha, ID y valoración. No guarda el código enviado ni el texto del error.
+Telemetry records the language, skill level, hint stage, backend, timestamp, request ID, and rating. It does not store submitted code or error text. If a third-party model provider is configured, the submitted code and context are sent to that provider to generate the hint; do not include secrets or sensitive code.
 
 ## Docker
 
-Con Docker Desktop ejecutándose:
+With Docker Desktop running:
 
 ```powershell
 docker compose up --build
 ```
 
-La interfaz estará en `http://localhost:8501` y la API en `http://localhost:8000/docs`. Para usar un modelo generativo, define `TUTOR_API_KEY` en el entorno antes de iniciar Compose. Sin ella seguirá disponible el modo de demostración local.
+The UI is at `http://localhost:8501`; the API documentation is at `http://localhost:8000/docs`. To use a generative model, set `TUTOR_API_KEY` in the environment before starting Compose. Demo mode remains available without it.
 
-## CI y siguientes mejoras
+Prometheus scrapes the API every 15 seconds at `http://localhost:9090`. Its rules flag a provider error rate above 5% or p95 latency above two seconds when sustained for five minutes. No notification channel is configured.
 
-GitHub Actions ejecuta Ruff, comprobación del formato y pytest en cada push y pull request. Los hooks locales se configuran con `pre-commit install`. Los parámetros del proveedor, generación y límites de pistas están en `src/code_tutor/conf/config.yaml` y se cargan con Hydra. Siguientes hitos sugeridos: crear un conjunto de conversaciones evaluadas por docentes, registrar versiones de prompt y métricas de calidad, desplegar API e interfaz en la nube y crear alertas para fallos, latencia o malas valoraciones. El tutor trata el código pegado como dato y no lo ejecuta.
+## CI and development workflow
 
-## Git y ramas (trabajo individual)
+GitHub Actions runs Ruff linting, formatting checks, and pytest on each push and pull request. Local hooks are installed with `pre-commit install`. Provider, generation, hint-stage, and prompt settings are in `src/code_tutor/conf/config.yaml` and are loaded with Hydra.
 
-El flujo usa `main` para versiones estables y `dev` para integración. Para cada cambio, crea una rama `feature/nombre` o `bugfix/nombre` desde `dev`, intégrala en `dev` y, al preparar una entrega, crea `release/numero` y fusiona la versión aprobada en `main`. Al trabajar en solitario no hay permisos de equipo que conceder; si más adelante añades colaboradores, configura el acceso en el proveedor Git remoto.
+The local Git workflow uses `main` for stable releases and `dev` for integration. Create `feature/name` or `bugfix/name` branches from `dev`, merge them back into `dev`, and create `release/version` when preparing a release. This is a solo project, so no team access needs to be configured. A personal Git remote is not connected yet; GitHub Actions will run after the repository is published and connected.
 
-## Cookiecutter
+The base scaffold was generated from the local Cookiecutter template in `templates/cookiecutter-code-tutor/`. To generate another scaffold from PowerShell:
 
-El scaffold base del proyecto se genera desde `templates/cookiecutter-code-tutor/`; después se añaden las funciones del tutor y de MLOps. Para crear un scaffold nuevo desde PowerShell, ejecuta `python -m cookiecutter templates/cookiecutter-code-tutor --no-input --config-file .cookiecutter-config.yaml --output-dir <carpeta-padre>`.
+```powershell
+python -m cookiecutter templates/cookiecutter-code-tutor --no-input --config-file .cookiecutter-config.yaml --output-dir <parent-folder>
+```
 
+## Project reports
+
+- [Sprint A report](reports/sprint_a.md)
+- [Sprint B final report](reports/README.md)
+- [Sprint B report shortcut](reports/sprint_b.md)
+
+Validate the final report with `python reports/validate_report.py`.
+
+## Suggested next improvements
+
+Build a tutor evaluation set reviewed by instructors, track prompt/model versions and response-quality metrics, deploy the API and UI to a cloud service if required, and add alerts for errors, latency, and low feedback ratings. The tutor never executes submitted code.
